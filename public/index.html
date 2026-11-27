@@ -277,6 +277,7 @@ html.dark .config-code-box{background:rgba(0,0,0,0.35);color:var(--text);border-
 }
 .leaflet-control-zoom{display:none}
 .leaflet-control-attribution{
+  margin-bottom:calc(var(--safe-bottom) + 96px)!important;
   background:rgba(255,255,255,0.55)!important;
   backdrop-filter:var(--blur-sm)!important;
   -webkit-backdrop-filter:var(--blur-sm)!important;
@@ -1256,8 +1257,8 @@ function buildLayers(){
     L.tileLayer('https://wprd0{s}.is.autonavi.com/appmaptile?x={x}&y={y}&z={z}&lang=zh_cn&size=1&scl=1&style=8',{subdomains:'1234',maxZoom:19,attribution:'© 高德地图'})
   ]);
   layers.osm=L.tileLayer(
-    'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-    {maxZoom:20,attribution:'© OpenStreetMap contributors, © CartoDB'});
+    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
   layers.esri=L.tileLayer(
     'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     {maxZoom:19,attribution:'Tiles © Esri — Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'});

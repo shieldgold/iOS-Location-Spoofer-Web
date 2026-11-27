@@ -2,3 +2,8 @@ data/
 .env
 node_modules/
 *.log
+.dev.vars
+.wrangler/
+dist/
+local/
+.DS_Store

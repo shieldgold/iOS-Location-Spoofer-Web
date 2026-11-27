@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ios-location-spoofer-web",
+  "main": "dist/worker/index.js",
+  "compatibility_date": "2026-11-27",
+  "workers_dev": true,
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "kv_namespaces": [
+    {
+      "binding": "SPOOFER_DATA",
+      "id": "408b5eff8ee84fc994344247dbb0bd4e"
+    }
+  ]
+}
