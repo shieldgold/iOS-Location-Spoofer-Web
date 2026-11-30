@@ -1,6 +1,6 @@
 # iOS-Location-Spoofer-Web
 
-本实例的 Cloudflare Workers 部署、iPadOS 27 原生同步与恢复方法见 [部署说明](DEPLOYMENT.zh-CN.md)。
+本实例的网页部署、Reloc 本机 iPad 定位与旧版 Mac 同步回退方法见 [部署说明](DEPLOYMENT.zh-CN.md)。
 
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 

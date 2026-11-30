@@ -2,6 +2,38 @@
 
 部署日期：2026-11-27。上游项目：[akudamatata/iOS-Location-Spoofer-Web](https://github.com/akudamatata/iOS-Location-Spoofer-Web)，保留其 CC BY-NC-SA 4.0 许可证与署名。
 
+## 当前 iPad 方案：Reloc 本机定位（2026-11-30 更新）
+
+已将 iPad 从 Reloc 1.0.2 升级为官方 1.0.7，使用 [Reloc](https://github.com/Reukix/Reloc) 的本机虚拟外设定位。此次无需修改应用源码：上游已在 [1.0.3](https://github.com/Reukix/Reloc/releases/tag/v1.0.3) 将底层改为 CoreAccessories 本机通道，并在 [1.0.4](https://github.com/Reukix/Reloc/releases/tag/v1.0.4) 加入 iPad 支持。旧版 1.0.2 的 CarKit 回环依赖和 iPad 拦截不再适用于新版。
+
+核对的发布版源码为 `v1.0.7`（`31d43fb`）。`RLVirtualAccessoryTransport.m` 动态加载 CoreAccessories，通过 `ACCTransportClient` 创建虚拟连接和 iAP2 端点，再传输经过鉴权的 NMEA 数据；`RelocApp.swift` 已直接展示 iPad 可用的功能界面，不再拦截 iPad。
+
+### 实机验证
+
+- iPad mini（A17 Pro）、iPadOS 27.2，官方 1.0.7 安装包 SHA-256 与 GitHub 发布记录一致，重签名校验与升级安装通过。
+- 停止旧 Mac LaunchAgent，并通过 `devicectl` 清除旧的软件模拟定位后，再进行 Reloc 测试。
+- 附近测试点已得到 iPad CoreLocation 的外设来源定位读数，证明本机注入通道有效。
+- 旧金山远距离目标最初被系统筛查；临时开启飞行模式、在系统设置中关闭 WLAN，并关闭定位服务超过 18 秒后重新开启，得到 `37.77490, -122.41940`，精度约 5 米、海拔 16 米。
+- CoreLocation 来源标志为 `isProducedByAccessory = true`、`isSimulatedBySoftware = false`。
+- 已恢复原来的 WLAN 和企业 IKEv2 VPN，关闭飞行模式，并在联网后继续检查来源标志与苹果地图跟随定位。当前生效目标为旧金山，Mac 不再下发坐标。
+- Reloc 的权限已设为“始终”，精确位置保持开启。
+
+此记录不代表已验证重启恢复、长时间锁屏或所有第三方应用。跨越 15 公里以上的远距离定位可能再次触发 iPadOS 筛查；发生回弹时可使用 Reloc 的刷新指引，应用设置中也提供防回弹规则。
+
+### 日常操作与旧方案回退
+
+直接在 iPad 的 Reloc 中选点并开始定位；恢复真实定位使用应用的 **Stop & Restore（停止并恢复）**。本网页面板目前只维护自身 KV 坐标，未接入 Reloc 的本机控制；修改网页坐标不会自动修改 Reloc。
+
+旧 Mac 同步服务已卸载出当前登录会话，其启动文件保留为 `~/Library/LaunchAgents/net.shieldwork.ios-location-spoofer.plist.disabled-20261130`，避免重新登录后与 Reloc 冲突。若需要回退，先在 Reloc 中停止定位，再恢复文件名并加载：
+
+```sh
+mv "$HOME/Library/LaunchAgents/net.shieldwork.ios-location-spoofer.plist.disabled-20261130" \
+   "$HOME/Library/LaunchAgents/net.shieldwork.ios-location-spoofer.plist"
+launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/net.shieldwork.ios-location-spoofer.plist"
+```
+
+签名安装包和实机截图保留在本机 `Reloc-install/local/v1.0.7/`，不提交私有签名材料、设备标识或真实位置测试记录。
+
 ## 访问面板
 
 地址：<https://ios-location-spoofer-web.admin-561.workers.dev>。
@@ -10,13 +42,13 @@
 
 当前目标位置：美国加利福尼亚州旧金山市中心，WGS-84 坐标 `37.7749, -122.4194`。坐标和收藏保存在此项目独立的 KV 命名空间中。
 
-## iPad 原生同步
+## 旧版 Mac 原生同步（已停用，保留供回退）
 
-实机为 iPad mini（A17 Pro），iPadOS 27.2，开发者模式已启用。上游 README 标注 iOS 27 beta 6 之后的 Apple 定位 TLS 证书固定会限制 Shadowrocket MITM 方案，因此本次使用 Mac 上的苹果 `devicectl` 定位模拟接口。
+2026-11-27 首次部署时，实机为 iPad mini（A17 Pro），iPadOS 27.2，开发者模式已启用。当时上游 README 标注 iOS 27 beta 6 之后的 Apple 定位 TLS 证书固定会限制 Shadowrocket MITM 方案，因此首次部署使用了 Mac 上的苹果 `devicectl` 定位模拟接口。
 
-本机 LaunchAgent `net.shieldwork.ios-location-spoofer` 每 15 秒启动一次 `scripts/ipad-sync.mjs`，获取面板中已锁定的坐标并应用到 `local/access.json` 指定的 iPad。设备标识和密码均留在本机。同步脚本仅执行坐标模拟命令，不修改系统时区、网络或其他设备。
+启用旧方案时，本机 LaunchAgent `net.shieldwork.ios-location-spoofer` 每 15 秒启动一次 `scripts/ipad-sync.mjs`，获取面板中已锁定的坐标并应用到 `local/access.json` 指定的 iPad。设备标识和密码均留在本机。同步脚本仅执行坐标模拟命令，不主动修改系统时区、网络或其他设备。
 
-在网页中选择位置并点击“锁定”，等待同步即可。KV 跨节点读取可能存在延迟。Mac 需要开机并处于登录状态，iPad 需要保持配对、开发者模式，并能被此 Mac 发现；USB 连接最稳妥。Mac 休眠或设备离线时无法继续下发坐标，设备重启后的恢复需重新连接验证。同步服务在登录后自动启动。
+恢复旧方案后，在网页中选择位置并点击“锁定”，等待同步即可。KV 跨节点读取可能存在延迟。Mac 需要开机并处于登录状态，iPad 需要保持配对、开发者模式，并能被此 Mac 发现；USB 连接最稳妥。Mac 休眠或设备离线时无法继续下发坐标，设备重启后的恢复需重新连接验证。恢复为原始文件名的同步服务在登录后自动启动。
 
 日志：`local/ipad-sync.log` 与 `local/ipad-sync-error.log`。检查服务：
 
