@@ -20,6 +20,12 @@
 
 此记录不代表已验证重启恢复、长时间锁屏或所有第三方应用。跨越 15 公里以上的远距离定位可能再次触发 iPadOS 筛查；发生回弹时可使用 Reloc 的刷新指引，应用设置中也提供防回弹规则。
 
+### eSIM 实际流程核验（2026-11-30）
+
+定位模拟成功不等于通过国行 iPad 的境外 eSIM 地区校验。使用 Google Fi 的 **Plan → Connect your tablet** 数据副卡二维码实测，系统仍提示 **“Unable to Set Up eSIM / This eSIM cannot be set up in your region.”** 报错前后 Reloc 的 CoreLocation 读数仍为旧金山，来源为外设。因此目前未完成 Google Fi eSIM 安装或激活。
+
+只读核对本机 MobileGestalt 当前备份：地区代码已为 `LL`，但底层国行分类仍为 `green-tea = true`、`not-green-tea = false`。已核对该 iPad 的 24B119 系统库描述符及匹配缓存布局。这是后续地区能力测试的依据，尚不构成该标志是本次失败唯一原因的证据。原始备份和扫码日志仅保存在本机私有目录，不提交仓库。
+
 ### 日常操作与旧方案回退
 
 直接在 iPad 的 Reloc 中选点并开始定位；恢复真实定位使用应用的 **Stop & Restore（停止并恢复）**。本网页面板目前只维护自身 KV 坐标，未接入 Reloc 的本机控制；修改网页坐标不会自动修改 Reloc。
